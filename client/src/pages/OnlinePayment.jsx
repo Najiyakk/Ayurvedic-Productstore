@@ -5,7 +5,7 @@ import {
   CreditCard,
   ShoppingBag,
   CheckCircle,
-  Copy,
+  MessageCircle,
   Upload,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -19,9 +19,9 @@ function OnlinePayment() {
   const order = location.state?.order;
   const product = location.state?.product;
   const quantity = location.state?.quantity;
-  const [paymentApp, setPaymentApp] = useState("Google Pay");
+  const items = location.state?.items || [{ ...product, quantity }];
   const [settings, setSettings] = useState(null);
-  const [copied, setCopied] = useState(false);
+  const [settingsError, setSettingsError] = useState("");
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
   const [submittingProof, setSubmittingProof] = useState(false);
   const [proofSubmitted, setProofSubmitted] = useState(false);
@@ -31,19 +31,24 @@ function OnlinePayment() {
     const fetchSettings = async () => {
       const { data, error } = await supabase
         .from("company_settings")
-        .select("*")
+        .select("phone, store_name")
         .maybeSingle();
 
-      if (!error) {
-        setSettings(data);
+      if (error) {
+        setSettingsError(error.message);
+      } else {
+        setSettings(data || {});
       }
     };
 
     fetchSettings();
   }, []);
 
-  const upiId = settings?.upi_id || "gpaynaji@okicici";
   const storeName = settings?.store_name || "Havva Organics";
+  const whatsappNumberDigits = (settings?.phone || "918921389567").replace(/\D/g, "");
+  const whatsappNumber = whatsappNumberDigits.length === 10
+    ? `91${whatsappNumberDigits}`
+    : whatsappNumberDigits;
 
   // If someone opens this page directly
   if (!order || !product) {
@@ -70,23 +75,20 @@ function OnlinePayment() {
   }
 
   const total = Number(order.total);
-  const upiLink =
-    `upi://pay?pa=${encodeURIComponent(upiId)}` +
-    `&pn=${encodeURIComponent(storeName)}` +
-    `&am=${encodeURIComponent(total.toFixed(2))}` +
-    `&cu=INR` +
-    `&tn=${encodeURIComponent(`Order #${order.id}`)}`;
-
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiLink)}`;
-
-  const copyUPIId = async () => {
-    await navigator.clipboard.writeText(upiId);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
-  const handleUPIPayment = () => {
-    window.open(upiLink, "_blank", "noopener,noreferrer");
+  const shippingAddress = order.shipping_address || {};
+  const addressText = [
+    shippingAddress.house,
+    shippingAddress.city,
+    shippingAddress.state,
+    shippingAddress.pincode,
+  ].filter(Boolean).join(", ");
+  const itemSummary = items
+    .map((item) => `${item.name} × ${item.quantity} (₹${Number(item.price).toFixed(2)} each)`)
+    .join("; ");
+  const orderMessage = `Hello ${storeName}, please verify my UPI order #${order.id}.\nCustomer: ${order.customer_name}\nPhone: ${order.phone}\nDelivery address: ${addressText}\nItems: ${itemSummary}\nTotal: ₹${total.toFixed(2)}\nPlease send me the UPI QR code on WhatsApp.`;
+  const openWhatsApp = (message) => {
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleProofSubmit = async (event) => {
@@ -129,9 +131,6 @@ function OnlinePayment() {
 
 
       setProofSubmitted(true);
-      window.setTimeout(() => {
-        navigate("/", { replace: true });
-      }, 1200);
     } catch (error) {
       setProofError(error.message || "Could not submit payment proof.");
     } finally {
@@ -165,71 +164,8 @@ function OnlinePayment() {
             </h1>
 
             <p className="mt-2 text-gray-500">
-              Choose Google Pay, PhonePe, Paytm, BHIM, or another UPI app.
+              Contact the admin to receive your order's UPI QR code on WhatsApp.
             </p>
-          </div>
-
-          {/* Payment App Selection */}
-          <div className="mt-6 rounded-2xl border border-green-100 bg-white p-5">
-            <label
-              htmlFor="payment-app"
-              className="block text-sm font-semibold text-green-900"
-            >
-              Select your payment app
-            </label>
-
-            <select
-              id="payment-app"
-              value={paymentApp}
-              onChange={(event) => setPaymentApp(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-green-200 bg-white p-3 text-gray-800 outline-none focus:border-green-600"
-            >
-              <option>Google Pay</option>
-              <option>PhonePe</option>
-              <option>Paytm</option>
-              <option>BHIM UPI</option>
-              <option>Any other UPI app</option>
-            </select>
-
-            <p className="mt-2 text-sm text-gray-500">
-              On mobile, the selected app or your available UPI app will open.
-            </p>
-          </div>
-
-          {/* Laptop Payment Option */}
-          <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-green-300 bg-green-50 p-5 text-center">
-            <h2 className="font-bold text-green-900">
-              Paying from a laptop?
-            </h2>
-
-            <p className="mt-1 text-sm text-gray-600">
-              Scan this QR code with {paymentApp} or any UPI app on your phone.
-            </p>
-
-            <img
-              src={qrCodeUrl}
-              alt="UPI payment QR code"
-              className="mt-4 h-48 w-48 rounded-lg bg-white p-2"
-            />
-
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-gray-700">
-              <span>{upiId}</span>
-              <button
-                type="button"
-                onClick={copyUPIId}
-                className="rounded p-1 text-green-700 hover:bg-green-100"
-                title="Copy UPI ID"
-                aria-label="Copy UPI ID"
-              >
-                <Copy size={16} />
-              </button>
-            </div>
-
-            {copied && (
-              <p className="mt-2 text-xs font-medium text-green-700">
-                UPI ID copied
-              </p>
-            )}
           </div>
 
           {/* Product Details */}
@@ -238,40 +174,33 @@ function OnlinePayment() {
               Order Details
             </h2>
 
-            <div className="mt-4 flex gap-4">
-
-              {/* Product Image */}
-              <div className="h-20 w-20 overflow-hidden rounded-xl bg-white">
-
-                {product.images && product.images.length > 0 ? (
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center">
-                    <ShoppingBag className="text-green-700" />
+            <div className="mt-4 space-y-3">
+              {items.map((item) => (
+                <div key={item.id} className="flex items-center gap-4">
+                  <div className="h-16 w-16 overflow-hidden rounded-xl bg-white">
+                    {item.images?.[0] ? (
+                      <img
+                        src={item.images[0]}
+                        alt={item.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <ShoppingBag className="text-green-700" />
+                      </div>
+                    )}
                   </div>
-                )}
-
-              </div>
-
-              {/* Product Info */}
-              <div className="flex-1">
-                <h3 className="font-semibold text-gray-800">
-                  {product.name}
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Quantity: {quantity}
-                </p>
-
-                <p className="mt-1 font-semibold text-green-700">
-                  ₹{product.price}
-                </p>
-              </div>
-
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-800">{item.name}</h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Quantity: {item.quantity}
+                    </p>
+                    <p className="mt-1 font-semibold text-green-700">
+                      ₹{Number(item.price).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Total */}
@@ -300,14 +229,13 @@ function OnlinePayment() {
               />
 
               <div>
-                <h3 className="font-semibold text-yellow-800">
-                  Ready to Pay
-                </h3>
+                <h3 className="font-semibold text-yellow-800">Next steps</h3>
 
                 <p className="mt-1 text-sm leading-relaxed text-yellow-700">
-                  When you click the button below, your UPI payment app will
-                  open with the store's payment details and ₹{total.toFixed(2)}
-                  already filled.
+                  Send your order request to the admin. They will verify it and
+                  send the UPI QR code to you on WhatsApp. Pay ₹{total.toFixed(2)}
+                  only after receiving the QR, then send your payment confirmation
+                  to the admin.
                 </p>
               </div>
 
@@ -315,19 +243,34 @@ function OnlinePayment() {
 
           </div>
 
-          {/* Pay Button */}
           <button
-            onClick={handleUPIPayment}
+            onClick={() =>
+              openWhatsApp(
+                orderMessage
+              )
+            }
             className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-green-800 px-5 py-4 text-lg font-semibold text-white shadow-md transition hover:bg-green-900"
           >
-            <CreditCard size={22} />
-
-            Pay ₹{total.toFixed(2)} via UPI
+            <MessageCircle size={22} />
+            Send order to admin on WhatsApp
           </button>
+          {settingsError && (
+            <p className="mt-2 text-center text-sm text-yellow-700">
+              Could not load the saved WhatsApp contact. Using the default contact number.
+            </p>
+          )}
 
-          <p className="mt-4 text-center text-xs text-gray-400">
-            Mobile users can open {paymentApp}; laptop users can scan the QR code.
-          </p>
+          <button
+            onClick={() =>
+              openWhatsApp(
+                `Hello ${storeName}, I have paid ₹${total.toFixed(2)} for order #${order.id} via UPI. Please verify the payment and confirm my order.`
+              )
+            }
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-green-700 px-5 py-3 font-semibold text-green-800 hover:bg-green-50"
+          >
+            <MessageCircle size={20} />
+            I have paid — send confirmation
+          </button>
 
           {/* Payment Proof */}
           <form
@@ -339,8 +282,8 @@ function OnlinePayment() {
             </h2>
 
             <p className="mt-1 text-sm leading-relaxed text-gray-600">
-              Return to this page without closing it, upload your payment screenshot,
-              and submit it. Your payment will stay pending until the admin verifies it.
+              You can also upload a payment screenshot here for the admin to review.
+              Your payment stays pending until the admin verifies it.
             </p>
 
             <label
@@ -368,7 +311,7 @@ function OnlinePayment() {
               className="mt-4 w-full rounded-xl bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {proofSubmitted
-                ? "Payment proof submitted"
+                ? "Payment screenshot submitted"
                 : submittingProof
                   ? "Submitting..."
                   : "Submit payment screenshot"}

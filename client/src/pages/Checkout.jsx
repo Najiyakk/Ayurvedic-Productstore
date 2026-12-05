@@ -150,9 +150,7 @@ function Checkout() {
       // COD ORDER
       // ============================
       if (formData.payment_method === "cod") {
-        alert("Order placed successfully! 🎉");
-
-        navigate("/");
+        navigate(`/orders/${order.id}`);
         return;
       }
 
@@ -164,6 +162,7 @@ function Checkout() {
           order,
           product,
           quantity,
+          items: cartItems,
         },
       });
 

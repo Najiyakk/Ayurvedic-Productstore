@@ -258,11 +258,11 @@ function Settings() {
             />
           </div>
 
-          {/* Phone */}
+          {/* Phone / WhatsApp */}
           <div>
             <label className="mb-1 flex items-center gap-2 text-sm font-medium">
               <Phone size={16} />
-              Phone Number
+              Phone / WhatsApp Number
             </label>
 
             <input
@@ -270,9 +270,12 @@ function Settings() {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
-              placeholder="9876543210"
+              placeholder="918921389567"
               className="w-full rounded-lg border p-3 outline-none focus:border-green-600"
             />
+            <p className="mt-1 text-xs text-gray-400">
+              Include your country code. Customers use this number to send order details and payment confirmations on WhatsApp.
+            </p>
           </div>
 
           {/* UPI ID */}

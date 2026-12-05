@@ -9,6 +9,7 @@ import {
   CreditCard,
   Save,
   ExternalLink,
+  MessageCircle,
 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
@@ -66,6 +67,24 @@ function OrderDetails() {
 
   // Update order status
   const handleUpdateStatus = async () => {
+    const statuses = ["pending", "confirmed", "processing", "shipped", "delivered"];
+    const currentStep = statuses.indexOf(order.status || "pending");
+    const nextStep = statuses.indexOf(status);
+
+    if (nextStep > currentStep + 1) {
+      alert("Update the order one step at a time.");
+      return;
+    }
+
+    if (
+      nextStep >= statuses.indexOf("confirmed") &&
+      order.payment_method !== "cod" &&
+      order.payment_status !== "paid"
+    ) {
+      alert("Verify the UPI payment before confirming this order.");
+      return;
+    }
+
     setSaving(true);
 
     const { error } = await supabase
@@ -128,6 +147,14 @@ function OrderDetails() {
     return null;
   }
 
+  const customerPhone = String(order.phone || "").replace(/\D/g, "");
+  const customerWhatsApp = customerPhone.length === 10
+    ? `91${customerPhone}`
+    : customerPhone;
+  const customerMessage = order.payment_method === "cod"
+    ? `Hello ${order.customer_name}, we are verifying your Cash on Delivery order #${order.id}. We will update you shortly.`
+    : `Hello ${order.customer_name}, your UPI QR code for order #${order.id} (₹${Number(order.total).toFixed(2)}) is attached. Please scan it and send your payment confirmation here.`;
+
   return (
     <div className="mx-auto max-w-5xl">
       
@@ -181,6 +208,19 @@ function OrderDetails() {
                   <Phone size={16} />
                   {order.phone}
                 </p>
+                {customerWhatsApp && (
+                  <a
+                    href={`https://wa.me/${customerWhatsApp}?text=${encodeURIComponent(customerMessage)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800"
+                  >
+                    <MessageCircle size={16} />
+                    {order.payment_method === "cod"
+                      ? "Message customer on WhatsApp"
+                      : "Send UPI QR on WhatsApp"}
+                  </a>
+                )}
               </div>
 
             </div>
@@ -386,7 +426,12 @@ function OrderDetails() {
               className="w-full rounded-lg border p-3 outline-none focus:border-green-600"
             >
               <option value="pending">Pending</option>
-              <option value="confirmed">Confirmed</option>
+              <option
+                value="confirmed"
+                disabled={order.payment_method !== "cod" && order.payment_status !== "paid"}
+              >
+                Confirmed
+              </option>
               <option value="processing">Processing</option>
               <option value="shipped">Shipped</option>
               <option value="delivered">Delivered</option>
