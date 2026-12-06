@@ -28,39 +28,46 @@ An online shopping platform for Ayurvedic products, designed with a clean, natur
 
 ### 1. Homepage – Logged Out
 
-![Homepage Logged Out](screenshots/screenshots/01_home_product_videos_logged_out.png)
+![Homepage Logged Out]<img width="1896" height="907" alt="Screenshot 2026-12-06 193532" src="https://github.com/user-attachments/assets/8238e2df-32d0-4018-8b96-ed1b2b48d419" />
 
-### 2. About and Contact Section
-
-![About and Contact](screenshots/screenshots/02_home_about_and_contact_logged_out.png)
-
-### 3. Homepage – Logged In
+### 2. Homepage – Logged In
 
 ![Homepage Logged In](screenshots/screenshots/03_home_hero_logged_in.png)
 
-### 4. Products Listing
+### 3. Products Listing
 
 ![Products Listing](screenshots/screenshots/04_products_listing_lipbalm_lipstick.png)
 
-### 5. Product Videos – Logged In
+
+
+### 4. Product Videos – Logged In
 
 ![Product Videos](screenshots/screenshots/05_home_product_videos_logged_in.png)
 
-### 6. Contact Section – Logged In
+### 5. Contact Section – Logged In
 
 ![Contact Section](screenshots/screenshots/06_home_contact_section_logged_in.png)
 
-### 7. Checkout – COD Order Summary
+### 6. Checkout – COD Order Summary
 
 ![Checkout COD](screenshots/screenshots/07_checkout_cod_order_summary.png)
 
-### 8. Admin Login
+### 7. Admin Login
 
 ![Admin Login](screenshots/screenshots/08_admin_login.png)
 
-### 9. Admin Dashboard
+### 8. Admin Dashboard
 
 ![Admin Dashboard](screenshots/screenshots/09_admin_dashboard.png)
+
+### 9. Add product
+![Add product]<img width="1037" height="872" alt="image" src="https://github.com/user-attachments/assets/d0f8ffba-357d-4c7d-91e2-07f50ff7aefa" />
+
+### 10. Edit Logo and Details
+![Edit Logo and Details]<img width="1511" height="887" alt="image" src="https://github.com/user-attachments/assets/a50d9280-7967-4d57-886d-5dfaa57b9118" />
+
+### 11. View Orders
+![View Orders]<img width="1836" height="441" alt="image" src="https://github.com/user-attachments/assets/c5fdea71-cdcf-41c1-a81b-cf42325ebc6b" />
 
 ## 🎯 Project Objective
 
