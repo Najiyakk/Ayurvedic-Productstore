@@ -3,15 +3,14 @@
 An online shopping platform for Ayurvedic products, designed with a clean, nature-inspired green theme. This website provides customers with a simple and convenient shopping experience, allowing them to explore Ayurvedic products, place orders, and choose from multiple payment options.
 
 ## ✨ Features
-
 - 🌱 **Product Browsing** – Explore and view available Ayurvedic products.
-- 🛍️ **Online Shopping** – User-friendly interface for browsing and purchasing products.
+- 🛍️ **Online Shopping** – Browse products and place orders through the website.
 - 🛒 **Shopping Cart** – Add products and manage shopping selections.
-- 💳 **Razorpay Integration** – Online payment functionality.
-- 💵 **Cash on Delivery (COD)** – Customers can choose cash on delivery as a payment option.
-- 📱 **WhatsApp Integration** – Order confirmation and payment-related communication through WhatsApp.
+- 📦 **Order Placement** – Place orders by submitting selected products and order details.
+- 📱 **WhatsApp Order Integration** – Order details are shared directly with the admin through WhatsApp when a customer places an order.
+- 💵 **Cash on Delivery (COD)** – Customers can choose cash on delivery.
 - 🔐 **Supabase Integration** – Backend and database management.
-- 🎨 **Responsive Design** – Clean, nature-inspired green theme with Tailwind CSS.
+- 🎨 **Responsive Design** – Clean, nature-inspired green theme built with Tailwind CSS.
 
 ## 🛠️ Tech Stack
 
